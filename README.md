@@ -19,6 +19,8 @@ Click the button to toggle your AFK status. The 💤 indicator stays visible unt
 
 The typing indicator appears when you enter or paste text. It disappears when the editor clears or you stop typing for five seconds by default. If Foundry rejects a message and keeps your draft, the usual timeout still applies. You can place each icon before the online dot, before the name or after the name.
 
+Each client can choose a speech bubble animation (typing dots, pulse, float, glow, wobble or none) and a transparent or white background under **Player Status**. The defaults are typing dots and a transparent background. These preferences affect all speech bubbles you see. The GM still chooses the typing icon and its position for the world.
+
 ## Commands
 
 - `/afk [reason]` or `brb [reason]` marks you as away. The optional reason appears in chat if notifications are enabled.

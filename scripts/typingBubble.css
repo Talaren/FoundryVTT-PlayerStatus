@@ -1,0 +1,90 @@
+.player-status-bubble {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    width: 20px;
+    height: 20px;
+    background: transparent;
+    color: #faf8ff;
+    --player-status-dots: #273447;
+}
+
+.player-status-bubble[data-background="white"] {
+    background: #fff;
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px rgb(16 22 33 / 75%);
+    color: #273447;
+    --player-status-dots: #fff;
+}
+
+.player-status-bubble svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    overflow: visible;
+    transform-origin: center;
+}
+
+.player-status-bubble circle {
+    fill: var(--player-status-dots);
+}
+
+.player-status-bubble[data-animation="dots"] circle {
+    animation: player-status-dot 1.2s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.player-status-bubble[data-animation="dots"] circle:nth-child(2) {
+    animation-delay: 0.192s;
+}
+
+.player-status-bubble[data-animation="dots"] circle:nth-child(3) {
+    animation-delay: 0.384s;
+}
+
+.player-status-bubble[data-animation="pulse"] svg {
+    animation: player-status-pulse 1.2s ease-in-out infinite;
+}
+
+.player-status-bubble[data-animation="float"] svg {
+    animation: player-status-float 1.62s ease-in-out infinite;
+}
+
+.player-status-bubble[data-animation="glow"] svg {
+    animation: player-status-glow 1.44s ease-in-out infinite;
+}
+
+.player-status-bubble[data-animation="wobble"] svg {
+    animation: player-status-wobble 1.74s ease-in-out infinite;
+    transform-origin: 55% 78%;
+}
+
+@keyframes player-status-dot {
+    0%, 56%, 100% { opacity: .24; transform: scale(.84); }
+    22%, 31% { opacity: 1; transform: scale(1.14) translateY(-28%); }
+}
+
+@keyframes player-status-pulse {
+    0%, 100% { transform: scale(.92); }
+    48% { transform: scale(1.14); }
+}
+
+@keyframes player-status-float {
+    0%, 100% { transform: translateY(10%); }
+    50% { transform: translateY(-13%); }
+}
+
+@keyframes player-status-glow {
+    0%, 100% { opacity: .52; filter: drop-shadow(0 0 0 transparent); }
+    50% { opacity: 1; filter: drop-shadow(0 0 3px currentColor); }
+}
+
+@keyframes player-status-wobble {
+    0%, 12%, 70%, 100% { transform: rotate(0); }
+    23% { transform: rotate(-13deg); }
+    36% { transform: rotate(12deg); }
+    48% { transform: rotate(-7deg); }
+    59% { transform: rotate(4deg); }
+}
