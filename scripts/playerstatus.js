@@ -145,7 +145,6 @@ Hooks.once('playerListStatusInit', function (register) {
 });
 
 Hooks.once('playerListStatusReady', function (playerListStatus) {
-    // Stop typing before the AFK handler can consume the chat message.
     if (typingRegistered && playerListStatus.isRegistered(WrittingStatus.keyName)) {
         game.writtingStatus = new WrittingStatus();
     }

@@ -2,7 +2,8 @@ export default class WrittingStatus {
     static moduleName = "playerStatus";
     static keyName = "typing";
 
-    // Install before Foundry creates the chat editor, including pop-outs.
+    // Foundry clears ProseMirror after processing a submission. A rejected
+    // message can leave the draft intact, so follow the editor's actual state.
     static registerEditor() {
         document.addEventListener("plugins", event => {
             if (event.target.id !== "chat-message" || !event.plugins) return;
@@ -18,13 +19,24 @@ export default class WrittingStatus {
     }
 
     constructor() {
-        // Earlier versions use a textarea. Listen for edits, including paste.
+        // Legacy textarea.value changes made by Foundry do not emit input.
+        let textarea;
         document.addEventListener("input", event => {
             if (event.target.id === "chat-message" && event.target.tagName === "TEXTAREA") {
-                this.update(event.target.value);
+                textarea = event.target;
+                this.update(textarea.value);
             }
         });
-        Hooks.on("chatMessage", () => this.stop());
+        const checkCleared = () => {
+            if (textarea && !textarea.value.trim()) this.stop();
+        };
+        document.addEventListener("keyup", event => {
+            if (event.target === textarea && event.key === "Enter") checkCleared();
+        });
+        Hooks.on("createChatMessage", (_message, _options, userId) => {
+            // Let the pending submit handler finish before checking the field.
+            if (textarea && userId === game.user.id) setTimeout(checkCleared, 0);
+        });
     }
 
     update(text) {

@@ -17,7 +17,7 @@ Show who is away or typing in Foundry's player list. Requires PlayerListStatus 5
 
 Click the button to toggle your AFK status. The 💤 indicator stays visible until you return, independently of Foundry’s automatic idle indicator.
 
-The typing indicator appears when you enter or paste text. It disappears when you send the message, clear the editor or stop typing for five seconds by default. You can place each icon before the online dot, before the name or after the name.
+The typing indicator appears when you enter or paste text. It disappears when the editor clears or you stop typing for five seconds by default. If Foundry rejects a message and keeps your draft, the usual timeout still applies. You can place each icon before the online dot, before the name or after the name.
 
 ## Commands
 
