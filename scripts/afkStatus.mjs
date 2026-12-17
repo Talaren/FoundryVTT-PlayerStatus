@@ -1,24 +1,54 @@
 export default class AfkStatus {
-
     static moduleName = "playerStatus";
     static keyName = "afk";
 
+    #showIndicator = true;
+    #hiddenAfk = false;
+
+    // While visible the User document (including queued changes) is authoritative.
+    get isAfk() {
+        return this.#showIndicator ? game.playerListStatus.status(AfkStatus.keyName) : this.#hiddenAfk;
+    }
+
     constructor() {
-        this.isAfk = game.playerListStatus.status(AfkStatus.keyName);
-        Hooks.on("chatMessage", function (_chatlog, messageText, _chatData) {
-            if (messageText.startsWith("/afk") || messageText.startsWith("brb")) {
-                let reason = messageText.indexOf(" ") > 0 ? messageText.substring(messageText.indexOf(" ")) : undefined;
-                this.afk(reason);
+        if (!game.settings.get(AfkStatus.moduleName, "showAfkIndicator")) {
+            this.changeShowIndicator(false);
+        }
+
+        Hooks.on("chatMessage", (_chatlog, message, chatData) => {
+            const text = AfkStatus.#commandText(message);
+            const away = text.match(/^(?:\/afk|brb)(?:\s+([\s\S]+))?$/i);
+            if (away) {
+                this.#setAfk(true, away[1]);
                 return false;
             }
-            if (messageText.startsWith("/back")) {
+            if (text.toLowerCase() === "/back") {
                 this.back();
                 return false;
             }
-            if (game.settings.get("playerStatus", "showChatActivityRemoveAFK")) {
-                this.back();
+            // Foundry validates commands after chatMessage. Only a successfully
+            // posted message from this editor should count as a return.
+            if (chatData && this.isAfk && game.settings.get(AfkStatus.moduleName, "showChatActivityRemoveAFK")) {
+                chatData.flags ??= {};
+                chatData.flags[AfkStatus.moduleName] ??= {};
+                chatData.flags[AfkStatus.moduleName].fromChat = true;
             }
-        }.bind(this));
+        });
+
+        Hooks.on("createChatMessage", (message, _options, userId) => {
+            if (userId === game.user.id && message.getFlag(AfkStatus.moduleName, "fromChat")) this.back();
+        });
+    }
+
+    // V14 sends the editor's HTML to chatMessage. Keep the original message
+    // intact for Foundry and other modules when it isn't one of our commands.
+    static #commandText(message) {
+        const text = message.trim();
+        if (!text.startsWith("<")) return text;
+        const template = document.createElement("template");
+        template.innerHTML = text;
+        template.content.querySelectorAll("br, p").forEach(node => node.after("\n"));
+        return template.content.textContent.trim();
     }
 
     static setOOCStyle(chatData) {
@@ -31,69 +61,51 @@ export default class AfkStatus {
         return chatData;
     }
 
+    // The toolbar button toggles, while /afk and /back request a specific state.
     afk(reason) {
-        if (this.isAfk) {
-            if (game.settings.get(AfkStatus.moduleName, "showChatNotification")) {
-                // noinspection JSUnresolvedVariable
-                let chatData = {
-                    content: game.i18n.format("PLAYER-STATUS.afk.back", {
-                        name: game.user.name
-                    })
-                };
-                AfkStatus.setOOCStyle(chatData);
-                ChatMessage.create(chatData);
-            }
-            if (game.settings.get(AfkStatus.moduleName, "showAfkIndicator")) {
-                game.playerListStatus.off(AfkStatus.keyName);
-            }
-        } else {
-            if (game.settings.get(AfkStatus.moduleName, "showChatNotification")) {
-                // noinspection JSUnresolvedVariable
-                let chatData = {
-                    content: game.i18n.format("PLAYER-STATUS.afk.afk", {
-                        name: game.user.name
-                    }) + (typeof reason !== 'undefined' ? "<br/>" + reason : "")
-                };
-                AfkStatus.setOOCStyle(chatData);
-                ChatMessage.create(chatData);
-            }
-            if (game.settings.get(AfkStatus.moduleName, "showAfkIndicator")) {
-                game.playerListStatus.on(AfkStatus.keyName);
-            }
-        }
-        this.isAfk = !this.isAfk;
+        this.#setAfk(!this.isAfk, reason);
     }
 
     back() {
-        if (this.isAfk) {
-            this.afk();
+        this.#setAfk(false);
+    }
+
+    async #setAfk(active, reason) {
+        if (this.isAfk === active) return;
+        if (this.#showIndicator) {
+            const confirmed = await game.playerListStatus.setStatus(AfkStatus.keyName, active);
+            if (!confirmed || this.isAfk !== active) return;
+        } else this.#hiddenAfk = active;
+        if (game.settings.get(AfkStatus.moduleName, "showChatNotification")) {
+            const key = active ? "PLAYER-STATUS.afk.afk" : "PLAYER-STATUS.afk.back";
+            const content = document.createElement("div");
+            content.textContent = game.i18n.format(key, {name: game.user.name});
+            if (active && reason) content.append(document.createElement("br"), reason);
+            ChatMessage.create(AfkStatus.setOOCStyle({content: content.innerHTML})).catch(error => console.error(error));
         }
     }
 
     changeShowIndicator(enabled) {
-        if (enabled) {
-            game.playerListStatus.on(AfkStatus.keyName);
-        } else {
-            game.playerListStatus.off(AfkStatus.keyName)
-        }
+        if (this.#showIndicator === enabled) return;
+        this.#hiddenAfk = this.isAfk;
+        this.#showIndicator = enabled;
+        const visible = enabled && this.#hiddenAfk;
+        if (game.playerListStatus.status(AfkStatus.keyName) === visible) return;
+        if (visible) game.playerListStatus.on(AfkStatus.keyName);
+        else game.playerListStatus.off(AfkStatus.keyName);
     }
 
     changePosition(setting) {
-        game.playerListStatus.changePosition(AfkStatus.keyName, AfkStatus.parsePositionConfig(setting))
+        game.playerListStatus.changePosition(AfkStatus.keyName, AfkStatus.parsePositionConfig(setting));
     }
 
-    /**
-     * parse the position to show
-     * @param {string} setting the setting from Foundry
-     * @returns {Object} the position
-     */
     static parsePositionConfig(setting) {
         switch (setting) {
             case "1":
                 return PLAYERLIST.POSITIONS.BEFORE_ONLINE_STATUS;
             case "2":
                 return PLAYERLIST.POSITIONS.BEFORE_PLAYERNAME;
-            case "3":
+            default:
                 return PLAYERLIST.POSITIONS.AFTER_PLAYERNAME;
         }
     }
