@@ -20,10 +20,10 @@
 - Localization: add keys to all files in `languages/`. Prefer concise keys like `PLAYER-STATUS.afk.*`.
 
 ## Testing Guidelines
-- Manual verification in Foundry VTT (compat: min 10, verified 12.331).
+- Run `node --test tests/*.test.mjs` to reproduce the module tests in the required `Test and package` check.
+- For manual verification, test as both a GM and a player on the Foundry VTT version marked `verified` in `module.json`.
   - Enable dependency `playerListStatus` (required in `module.json`).
   - Validate: AFK toggle button, `/afk [reason]` and `/back` chat commands, typing indicator timeout and icon position.
-- No automated tests in repo; keep changes small and test across GM/player users.
 
 ## Commit & Pull Request Guidelines
 - Commits: short imperative subject; reference issues/PRs when relevant (e.g., `[#59] Verify for 12.331`).
@@ -35,6 +35,13 @@
 - PRs: include summary, linked issue, steps to reproduce/verify, and screenshots/GIFs of UI changes (player list icons, chat behavior).
 - Versioning: update `module.json` version and compatibility fields as part of release PRs.
 - Internationalization: update all `languages/*.json` and note additions in PR description.
+
+## Protecting `main` and reviewing pull requests
+- Use a pull request for every change to `main`. GitHub requires verified commit signatures and blocks force pushes and deletion. These rules also apply to administrators.
+- Check the latest PR commit for successful results from GitHub Actions (`Test and package`, `Analyze actions`, `Analyze javascript-typescript`) and GitHub Advanced Security (`CodeQL`).
+- Before each merge, perform a separate code review of the final diff against `main`. Review the changes for regressions, security issues and missing tests. Recheck the diff and checks if the PR changes.
+- Report the reviewed commit, findings in order of severity with file and line references, and any untested paths. State explicitly when there are no findings and give a clear recommendation to merge or request changes.
+- GitHub requires zero approvals. Give the recommendation to the maintainer in chat and leave the merge decision to them.
 
 ## Security & Configuration Tips
 - Avoid direct DOM selectors outside Foundry elements used here (e.g., `#chat-message`).
