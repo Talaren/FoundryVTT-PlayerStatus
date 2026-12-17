@@ -3,7 +3,7 @@ import test from "node:test";
 import {setImmediate as flush} from "node:timers/promises";
 import AfkStatus from "../scripts/afkStatus.mjs";
 
-function setup() {
+function setup(mode = "sent") {
     const hooks = {};
     globalThis.Hooks = {on: (name, callback) => { hooks[name] = callback; }};
     const list = {
@@ -20,7 +20,11 @@ function setup() {
     globalThis.game = {
         user: {id: "local"},
         playerListStatus: list,
-        settings: {get: (_, key) => key !== "showChatNotification"}
+        settings: {get: (_, key) => ({
+            showAfkIndicator: true,
+            showChatNotification: false,
+            showChatActivityRemoveAFK: mode
+        })[key]}
     };
     return {afk: new AfkStatus(), hooks, list};
 }
@@ -52,6 +56,7 @@ test("hiding the indicator preserves the user's manual AFK state", () => {
 test("only a successful local chat submission clears AFK", () => {
     const {afk, hooks, list} = setup();
     list.active = true;
+    afk.onChatInput("Hello");
     hooks.chatMessage(null, "/backk", {});
     assert.equal(afk.isAfk, true);
     const data = {};
@@ -61,5 +66,29 @@ test("only a successful local chat submission clears AFK", () => {
     hooks.createChatMessage({getFlag: () => undefined}, {}, "local");
     assert.equal(afk.isAfk, true);
     hooks.createChatMessage(message, {}, "local");
+    assert.equal(afk.isAfk, false);
+});
+
+test("never keeps AFK through typing and sending, but allows a manual return", () => {
+    const {afk, hooks, list} = setup("never");
+    list.active = true;
+    afk.onChatInput("Hello");
+    const data = {};
+    hooks.chatMessage(null, "Hello", data);
+    assert.equal(data.flags, undefined);
+    hooks.createChatMessage({getFlag: () => undefined}, {}, "local");
+    assert.equal(afk.isAfk, true);
+    assert.equal(hooks.chatMessage(null, "/back"), false);
+    assert.equal(afk.isAfk, false);
+});
+
+test("typing ignores a blank editor and works with a hidden AFK indicator", () => {
+    const {afk, hooks} = setup("typing");
+    afk.changeShowIndicator(false);
+    assert.equal(hooks.chatMessage(null, "/afk coffee"), false);
+    afk.onChatInput("");
+    afk.onChatInput(" \n\t");
+    assert.equal(afk.isAfk, true);
+    afk.onChatInput("Hello");
     assert.equal(afk.isAfk, false);
 });

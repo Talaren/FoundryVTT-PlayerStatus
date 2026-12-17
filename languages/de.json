@@ -3,7 +3,10 @@
     "afk": {
       "showAfkIndicator": "Soll ein AFK-Emoji-Indikator in der Spielerliste angezeigt werden?",
       "showChatNotification": "Soll eine Nachricht in den Chat gestellt werden, wenn ein Spieler AFK ist?",
-      "showChatActivityRemoveAFK": "Soll der AFK-Indikator verschwinden, wenn man AFK ist und eine Chat-Nachricht postet?",
+      "showChatActivityRemoveAFK": "AFK im Chat automatisch beenden",
+      "never": "Nie",
+      "typing": "Beim Tippen oder Einfügen",
+      "sent": "Nach erfolgreichem Senden",
       "back": "{name} ist zurück",
       "afk": "{name} ist afk",
       "iconPosition": "Wo soll das AFK-Symbol angezeigt werden?",

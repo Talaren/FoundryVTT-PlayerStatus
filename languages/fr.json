@@ -3,7 +3,10 @@
     "afk": {
       "showAfkIndicator": "Faut-il afficher un indicateur d'emoji AFK dans la liste des joueurs ?",
       "showChatNotification": "Faut-il mettre un message dans le chat lorsqu'un joueur est AFK ?",
-      "showChatActivityRemoveAFK": "L'indicateur AFK doit-il disparaître lorsqu'on est AFK et qu'on poste un message de chat ?",
+      "showChatActivityRemoveAFK": "Fin automatique du statut AFK dans le chat",
+      "never": "Jamais",
+      "typing": "À la saisie ou au collage de texte",
+      "sent": "Après l’envoi du message",
       "back": "{name} est de retour",
       "afk": "{name} est afk",
       "iconPosition": "où voulez-vous que l'icône AFK soit affichée",
