@@ -4,38 +4,113 @@
 
 ![Foundry Core Compatible Version](https://img.shields.io/badge/dynamic/json.svg?url=https://github.com/Talaren/FoundryVTT-PlayerStatus/releases/latest/download/module.json&label=Foundry%20Version&query=$.compatibility.verified&colorB=green&style=for-the-badge)
 
-# PlayerStatus
+# Player Status
 
-Show who is away or typing in Foundry's player list. Requires PlayerListStatus 5.0.1 or later.
+Glance at the player list in the lower-left corner of Foundry VTT to see who is away from the keyboard (AFK) and who is typing in chat.
 
-* [Icon](#icon)
-* [World settings](#world-settings)
+**New in 5.2.0** — Choose from eight typing icons and eight AFK icons. The GM can set the animation, background, speed, size and position of each indicator independently. The same controls work with every icon, including the hourglass.
+
+![Typing icons from speech bubble to pencil and AFK icons from sleep to candle](img/status-icons-5.2.0.png)
+
+* [Getting started](#getting-started)
 * [Commands](#commands)
+* [World settings](#world-settings)
+  * [When AFK ends](#when-afk-ends)
+  * [Typing indicator](#typing-indicator)
+* [Icon settings](#icon-settings)
+  * [Icon-specific animations](#icon-specific-animations)
+  * [Example for a fantasy game](#example-for-a-fantasy-game)
 * [Manifest URL](#manifest-url)
 
-## Icon
-![Afk Icon](img/afk_icon.webp "Afk Icon")
+## Getting started
 
-Click the button to toggle your AFK status. The 💤 indicator stays visible until you return, independently of Foundry’s automatic idle indicator.
+1. Install **Player Status** and its required library, [Player List Status](https://github.com/Talaren/FoundryVTT-PlayerListStatus) **5.0.1 or later**. You can use the [manifest URL](#manifest-url) to install Player Status.
+2. As GM, enable both modules under **Manage Modules** in your world.
+3. Open **Configure Settings → Player Status** to choose how the indicators work for everyone.
 
-The typing indicator appears when you enter or paste text. It disappears when the editor clears or you stop typing for five seconds by default. If Foundry rejects a message and keeps your draft, the usual timeout still applies.
-
-## World settings
-
-The GM configures **Player Status** for the whole world. Each icon can appear before the online dot, before the name or after the name. The typing icon can be an hourglass or a speech bubble. The bubble supports typing dots, pulse, float, glow, wobble or no animation, with a transparent or white background. By default, the dots animate on a transparent background that adapts to the interface theme. Players who prefer reduced motion in their system settings see a static bubble.
-
-The GM chooses when AFK ends automatically. In 5.1.0, this world setting replaces the previous per-browser preference. Existing worlds start with the default.
-
-| Setting | Effect |
-| --- | --- |
-| After posting a message (default) | Your own message must be posted. Invalid commands and cancelled messages leave AFK unchanged. |
-| When typing or pasting text | Entering non-blank text ends AFK, even if the typing indicator is disabled. |
-| Never | You return manually with the toolbar button or `/back`. |
+With **Player List Status 5.1.0**, the player list stays at full opacity while a status icon is visible. Foundry resumes its usual fading behavior when the last visible status disappears.
 
 ## Commands
 
-- `/afk [reason]` or `brb [reason]` marks you as away. The optional reason appears in chat if notifications are enabled.
-- `/back` marks you as present in all three modes.
+Click the **AFK** button in the token controls to mark yourself as away. Click it again to return. Your AFK status is independent of Foundry's automatic idle indicator.
+
+![AFK button in the token controls](img/afk_icon.webp)
+
+You can also use chat commands, even when the scene controls are unavailable.
+
+| Type in chat | Result |
+| --- | --- |
+| `/afk` or `brb` | Mark yourself as away. |
+| `/afk Coffee break` or `brb Coffee break` | Mark yourself as away with an optional reason. If chat notifications are enabled, everyone in chat can see the reason. |
+| `/back` | Return immediately in any of the three AFK modes. |
+
+## World settings
+
+The GM manages all 18 settings for the world. Players control their own AFK status. Both AFK and typing are enabled by default.
+
+- **AFK visibility** — The AFK icon is visible by default. Hiding it keeps AFK commands and chat notifications available.
+- **Chat notifications** — Announce when someone goes AFK or returns. Notifications are off by default.
+- **Disable a feature** — Turn off the AFK system or the typing display independently. Changing either switch reloads connected clients.
+
+### When AFK ends
+
+Under **Automatically end AFK in chat**, choose what happens when an away player starts writing.
+
+| Mode | When you return |
+| --- | --- |
+| **After posting a message** (default) | Foundry successfully posts your own chat message. Drafts, invalid commands and cancelled submissions leave you AFK. |
+| **When typing or pasting text** | You enter or paste non-blank text in chat. This works even when the typing display is disabled. |
+| **Never** | You use the AFK button or `/back`. You can send messages while staying AFK. |
+
+Suppose you type “I'm back” and then delete the draft. With **When typing or pasting text**, the first letter clears AFK. With **After posting a message**, you stay AFK.
+
+If you upgrade from a version before 5.1.0, the world starts with **After posting a message**. This setting replaces the old per-browser preference.
+
+### Typing indicator
+
+The indicator appears when you type or paste text in chat. It disappears as soon as the editor clears or after **5 seconds** without typing. The GM can change this timeout. If Foundry rejects a message and keeps the draft, the timeout still applies.
+
+## Icon settings
+
+In **Configure Settings → Player Status**, use the AFK and typing controls to style each indicator. Save your changes to update icons already visible on connected clients.
+
+| Setting | Choices | Default |
+| --- | --- | --- |
+| Icon | [Eight options per status](#icon-specific-animations) | Speech bubble for typing, Sleep for AFK |
+| Animation | Icon-specific, Pulse, Float, Glow, Wobble or No animation | Icon-specific for typing, No animation for AFK |
+| Background | Transparent, White, Black, Translucent or Match interface theme | Transparent |
+| Animation speed | Slow (2.4 s), Normal (1.6 s) or Fast (1 s) per cycle | Normal |
+| Icon size | Small (16 px), Normal (20 px) or Large (24 px) | Normal |
+| Icon position | Before the online dot, before the player’s name or after the name | After the name |
+
+**Transparent** adapts the icon color to each user's interface and adds a contrasting outline. **Match interface theme** adds a solid light or dark tile. Choose **White** or **Black** for a fixed background, or **Translucent** for a partially transparent dark tile.
+
+**Reduced motion** — If your browser reports a preference for reduced motion, both icons stay still on your device. The GM can also select **No animation** for either status across the whole world.
+
+**Upgrading from 5.1.0** — Your typing icon, background, position and animation carry over. The former **Typing dots** option becomes **Icon-specific**. The speech bubble still shows moving dots, while the hourglass now turns over as its sand runs out. Choose **No animation** for a stationary hourglass.
+
+### Icon-specific animations
+
+Choose **Icon-specific** to use the motion associated with each illustration. Switching icons also switches the motion.
+
+| Typing | Motion | AFK | Motion |
+| --- | --- | --- | --- |
+| Speech bubble | Three dots rise in sequence | Sleep | Zs rise in sequence |
+| Hourglass | Sand falls and the glass turns over | Coffee break | Steam rises from the cup |
+| Writing hand | The hand writes | Moon | The crescent glows |
+| Keyboard | Keys light up in sequence | Bed | A Z floats above the bed |
+| Quill | The feather traces a line | Campfire | The flame flickers |
+| Scroll | Lines appear on the parchment | Tavern break | Bubbles rise in the mug |
+| Thought bubble | Three dots rise in sequence | Pause | The bars pulse |
+| Pencil | The pencil moves in short strokes | Candle | The flame flickers |
+
+### Example for a fantasy game
+
+Set **Typing icon** to **Quill** and **AFK icon** to **Coffee break**. Choose **Icon-specific** for both animations and leave both backgrounds transparent. In this DSA5 session on Foundry VTT 14.371, the GM is typing and Testspieler is away.
+
+| Player with a light interface | GM with a dark interface |
+| --- | --- |
+| ![Dark quill and coffee cup with a light outline](tests/screenshots/quill-coffee-light-14.371.png) | ![Light quill and coffee cup on the dark player list](tests/screenshots/quill-coffee-dark-14.371.png) |
 
 ## Manifest URL
 

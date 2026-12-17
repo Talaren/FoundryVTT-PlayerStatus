@@ -13,6 +13,10 @@ export default class AfkStatus {
     constructor() {
         if (!game.settings.get(AfkStatus.moduleName, "showAfkIndicator")) {
             this.changeShowIndicator(false);
+        } else if (Object.values(game.user.flags?.playerListStatus ?? {}).some(slot => slot?.afk === "💤")) {
+            // 5.1 stored the literal emoji. Reapply the local user's active flag
+            // once so Player List Status renders the SVG template on every client.
+            game.playerListStatus.on(AfkStatus.keyName);
         }
 
         Hooks.on("chatMessage", (_chatlog, message, chatData) => {

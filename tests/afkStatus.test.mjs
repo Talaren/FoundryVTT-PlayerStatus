@@ -3,13 +3,14 @@ import test from "node:test";
 import {setImmediate as flush} from "node:timers/promises";
 import AfkStatus from "../scripts/afkStatus.mjs";
 
-function setup(mode = "sent") {
+function setup(mode = "sent", flags = {}) {
     const hooks = {};
     globalThis.Hooks = {on: (name, callback) => { hooks[name] = callback; }};
     const list = {
-        active: false,
+        active: Object.values(flags.playerListStatus ?? {}).some(slot => Object.hasOwn(slot, "afk")),
+        writes: 0,
         status() { return this.active; },
-        on() { this.active = true; },
+        on() { this.writes++; this.active = true; },
         off() { this.active = false; },
         async setStatus(key, active) {
             if (this.veto) return false;
@@ -18,7 +19,7 @@ function setup(mode = "sent") {
         }
     };
     globalThis.game = {
-        user: {id: "local"},
+        user: {id: "local", flags},
         playerListStatus: list,
         settings: {get: (_, key) => ({
             showAfkIndicator: true,
@@ -28,6 +29,15 @@ function setup(mode = "sent") {
     };
     return {afk: new AfkStatus(), hooks, list};
 }
+
+test("upgrade reapplies only the previous literal AFK flag", () => {
+    const old = setup("sent", {playerListStatus: {beforeOnlineStatus: {afk: "💤"}}});
+    assert.equal(old.list.active, true);
+    assert.equal(old.list.writes, 1);
+    const current = setup("sent", {playerListStatus: {afterPlayername: {afk: true}}});
+    assert.equal(current.list.active, true);
+    assert.equal(current.list.writes, 0);
+});
 
 test("external changes and vetoes do not leave a stale AFK state", async () => {
     const {afk, hooks, list} = setup();
