@@ -1,0 +1,192 @@
+.player-status-icon {
+    --ps-dark: #202c40;
+    --ps-light: #fff;
+    --ps-ink: var(--ps-light);
+    --ps-paper: var(--ps-dark);
+    --ps-size: 20px;
+    --ps-duration: 1.6s;
+    color: var(--ps-ink);
+    display: inline-flex;
+    width: var(--ps-size);
+    height: var(--ps-size);
+    vertical-align: middle;
+    align-items: center;
+    justify-content: center;
+    border-radius: 28%;
+}
+
+.player-status-icon[data-size="small"] { --ps-size: 16px; }
+.player-status-icon[data-size="large"] { --ps-size: 24px; }
+.player-status-icon[data-speed="slow"] { --ps-duration: 2.4s; }
+.player-status-icon[data-speed="fast"] { --ps-duration: 1s; }
+
+.themed.theme-light .player-status-icon:is([data-background="transparent"], [data-background="theme"]),
+.player-status-icon[data-background="white"] {
+    --ps-ink: var(--ps-dark);
+    --ps-paper: var(--ps-light);
+}
+
+.player-status-icon[data-background="black"] { --ps-paper: #000; }
+.player-status-icon[data-background="translucent"] { --ps-paper: rgb(16 22 33 / 68%); }
+
+.player-status-icon:not([data-background="transparent"]) {
+    background: var(--ps-paper);
+    box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 60%, transparent);
+}
+
+/* Retain a contrasting edge when a game system overrides the interface theme. */
+.player-status-icon[data-background="transparent"] {
+    filter: drop-shadow(0 1px 0 var(--ps-paper)) drop-shadow(0 -1px 0 var(--ps-paper))
+            drop-shadow(1px 0 0 var(--ps-paper)) drop-shadow(-1px 0 0 var(--ps-paper));
+}
+
+.player-status-icon svg {
+    display: block;
+    width: 84%;
+    height: 84%;
+    overflow: visible;
+    fill: currentColor;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.player-status-icon .ps-line {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.3;
+}
+
+.player-status-icon .ps-cut { fill: var(--ps-paper); }
+.player-status-icon .ps-engrave {
+    fill: none;
+    stroke: var(--ps-paper);
+    stroke-width: 1.85;
+}
+
+/* Static by default, including all moving parts when reduced motion is enabled. */
+@media (prefers-reduced-motion: no-preference) {
+    .player-status-icon :is(svg, svg *) {
+        transform-origin: center;
+        animation-duration: var(--ps-duration);
+        animation-iteration-count: infinite;
+        animation-timing-function: ease-in-out;
+    }
+
+    .player-status-icon[data-animation="pulse"] svg,
+    .player-status-icon[data-animation="specific"] .ps-pause { animation-name: ps-pulse; }
+    .player-status-icon[data-animation="float"] svg { animation-name: ps-float; }
+    .player-status-icon[data-animation="glow"] svg,
+    .player-status-icon[data-animation="specific"] .ps-moon { animation-name: ps-glow; }
+    .player-status-icon[data-animation="wobble"] svg { animation-name: ps-wobble; }
+
+    .player-status-icon[data-animation="specific"] .ps-dot { animation-name: ps-dot; }
+    .player-status-icon[data-animation="specific"] .ps-glass { animation-name: ps-flip; }
+    .player-status-icon[data-animation="specific"] .ps-sand-top {
+        animation-name: ps-drain;
+        transform-origin: 12px 9px;
+    }
+    .player-status-icon[data-animation="specific"] .ps-sand-stream { animation-name: ps-trickle; }
+    .player-status-icon[data-animation="specific"] .ps-sand-base {
+        animation-name: ps-fill;
+        transform-origin: 12px 20px;
+    }
+    .player-status-icon[data-animation="specific"] .ps-write { animation-name: ps-write; }
+    .player-status-icon[data-animation="specific"] .ps-key { animation-name: ps-key; }
+    .player-status-icon[data-animation="specific"] .ps-script {
+        stroke-dasharray: 8;
+        animation-name: ps-script;
+    }
+    .player-status-icon[data-animation="specific"] .ps-rise { animation-name: ps-rise; }
+    .player-status-icon[data-animation="specific"] .ps-steam { animation-name: ps-steam; }
+    .player-status-icon[data-animation="specific"] .ps-flame {
+        animation-name: ps-flicker;
+        transform-box: fill-box;
+        transform-origin: bottom center;
+    }
+    .player-status-icon .ps-second { animation-delay: calc(var(--ps-duration) * -0.84); }
+    .player-status-icon .ps-third { animation-delay: calc(var(--ps-duration) * -0.68); }
+}
+
+@keyframes ps-pulse {
+    0%, 100% { transform: scale(.9); }
+    50% { transform: scale(1.09); }
+}
+
+@keyframes ps-float {
+    0%, 100% { transform: translateY(9%); }
+    50% { transform: translateY(-10%); }
+}
+
+@keyframes ps-glow {
+    0%, 100% { opacity: .8; filter: drop-shadow(0 0 0 transparent); }
+    50% { opacity: 1; filter: drop-shadow(0 0 3px currentColor); }
+}
+
+@keyframes ps-wobble {
+    0%, 65%, 100% { transform: rotate(0); }
+    17% { transform: rotate(-12deg); }
+    33% { transform: rotate(10deg); }
+    49% { transform: rotate(-6deg); }
+}
+
+@keyframes ps-dot {
+    0%, 55%, 100% { opacity: .63; }
+    25% { opacity: 1; transform: translateY(-2px); }
+}
+
+@keyframes ps-flip {
+    0%, 73% { transform: rotate(0); }
+    100% { transform: rotate(180deg); }
+}
+
+@keyframes ps-drain {
+    0% { transform: scaleY(1); }
+    70%, 100% { transform: scaleY(0); }
+}
+
+@keyframes ps-trickle {
+    0%, 70%, 100% { opacity: 0; }
+    10%, 60% { opacity: 1; }
+}
+
+@keyframes ps-fill {
+    0% { transform: scaleY(0); }
+    70%, 100% { transform: scaleY(1); }
+}
+
+@keyframes ps-write {
+    0%, 100% { transform: translate(-1px, -1px); }
+    15% { transform: translate(-1px, 1px) rotate(-5deg); }
+    30% { transform: translate(1px, -1px); }
+    45% { transform: translate(0, 1px) rotate(-5deg); }
+    65% { transform: translate(2px, 0); }
+    80% { transform: translate(1px, -2px); }
+}
+
+@keyframes ps-key {
+    0%, 40%, 100% { opacity: 1; }
+    20% { opacity: .25; transform: translateY(1px); }
+}
+
+@keyframes ps-script {
+    0%, 100% { stroke-dashoffset: 8; }
+    65%, 85% { stroke-dashoffset: 0; }
+}
+
+@keyframes ps-rise {
+    0%, 100% { opacity: .6; transform: translateY(1px); }
+    50% { opacity: 1; transform: translateY(-2px); }
+}
+
+@keyframes ps-steam {
+    0% { opacity: .2; transform: translateY(1px); }
+    45% { opacity: 1; transform: translate(-1px, 0); }
+    100% { opacity: .2; transform: translate(1px, -2px); }
+}
+
+@keyframes ps-flicker {
+    0%, 100% { transform: skewX(0); }
+    20%, 65% { transform: skewX(-8deg) scaleY(.86); }
+    40% { transform: skewX(6deg) scaleY(1.06); }
+    85% { transform: skewX(4deg) scaleY(.93); }
+}
