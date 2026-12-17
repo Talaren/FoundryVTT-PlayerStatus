@@ -27,30 +27,35 @@ export default class WrittingStatus {
     // Foundry clears ProseMirror after processing a submission. A rejected
     // message can leave the draft intact, so follow the editor's actual state.
     static registerEditor() {
+        // Returning from AFK on input also works with the typing icon disabled.
+        const handleInput = text => {
+            game.afkStatus?.onChatInput(text);
+            game.writtingStatus?.update(text);
+        };
         document.addEventListener("plugins", event => {
             if (event.target.id !== "chat-message" || !event.plugins) return;
             event.plugins.playerStatus = new foundry.prosemirror.state.Plugin({
                 view: () => ({
                     update(view, previous) {
                         const doc = view.state.doc;
-                        if (doc !== previous.doc) game.writtingStatus?.update(doc.textContent);
+                        if (doc !== previous.doc && doc.textContent !== previous.doc.textContent) {
+                            handleInput(doc.textContent);
+                        }
                     }
                 })
             });
         });
-    }
 
-    constructor() {
         // Legacy textarea.value changes made by Foundry do not emit input.
         let textarea;
         document.addEventListener("input", event => {
             if (event.target.id === "chat-message" && event.target.tagName === "TEXTAREA") {
                 textarea = event.target;
-                this.update(textarea.value);
+                handleInput(textarea.value);
             }
         });
         const checkCleared = () => {
-            if (textarea && !textarea.value.trim()) this.stop();
+            if (textarea && !textarea.value.trim()) game.writtingStatus?.stop();
         };
         document.addEventListener("keyup", event => {
             if (event.target === textarea && event.key === "Enter") checkCleared();

@@ -20,6 +20,7 @@ function setup(t) {
         },
         writtingStatus: new WrittingStatus()
     };
+    WrittingStatus.registerEditor();
     return {events, hooks, changes};
 }
 
@@ -27,7 +28,6 @@ function chatEditor(events) {
     globalThis.foundry = {prosemirror: {state: {Plugin: class {
         constructor(spec) { this.spec = spec; }
     }}}};
-    WrittingStatus.registerEditor();
     const plugins = {};
     events.plugins({target: {id: "chat-message"}, plugins});
     const view = plugins.playerStatus.spec.view();

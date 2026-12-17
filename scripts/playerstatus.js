@@ -30,10 +30,15 @@ Hooks.once('playerListStatusInit', function (register) {
 
     game.settings.register(AfkStatus.moduleName, "showChatActivityRemoveAFK", {
         name: game.i18n.localize("PLAYER-STATUS.afk.showChatActivityRemoveAFK"),
-        scope: 'client',
+        scope: 'world',
         config: true,
-        type: Boolean,
-        default: true
+        type: String,
+        choices: {
+            never: game.i18n.localize("PLAYER-STATUS.afk.never"),
+            typing: game.i18n.localize("PLAYER-STATUS.afk.typing"),
+            sent: game.i18n.localize("PLAYER-STATUS.afk.sent")
+        },
+        default: "sent"
     });
 
     game.settings.register(WrittingStatus.moduleName, "timeOutSec", {
@@ -60,7 +65,7 @@ Hooks.once('playerListStatusInit', function (register) {
 
     game.settings.register(WrittingStatus.moduleName, "typingAnimation", {
         name: game.i18n.localize("PLAYER-STATUS.typing.animation"),
-        scope: 'client',
+        scope: 'world',
         config: true,
         type: String,
         choices: {
@@ -77,7 +82,7 @@ Hooks.once('playerListStatusInit', function (register) {
 
     game.settings.register(WrittingStatus.moduleName, "typingBackground", {
         name: game.i18n.localize("PLAYER-STATUS.typing.background"),
-        scope: 'client',
+        scope: 'world',
         config: true,
         type: String,
         choices: {
@@ -172,8 +177,8 @@ Hooks.once('playerListStatusInit', function (register) {
         const position = WrittingStatus.parsePositionConfig(game.settings.get(WrittingStatus.moduleName, "typingIconPosition"));
         const typingIcon = WrittingStatus.createIcon();
         typingRegistered = register.registerKey(WrittingStatus.keyName, typingIcon, {resetFlags: true, position});
-        if (typingRegistered) WrittingStatus.registerEditor();
     }
+    if (typingRegistered || afkRegistered) WrittingStatus.registerEditor();
 });
 
 Hooks.once('playerListStatusReady', function (playerListStatus) {

@@ -10,12 +10,16 @@
     --player-status-dots: #273447;
 }
 
+.themed.theme-light .player-status-bubble[data-background="transparent"],
+.player-status-bubble[data-background="white"] {
+    color: #273447;
+    --player-status-dots: #fff;
+}
+
 .player-status-bubble[data-background="white"] {
     background: #fff;
     border-radius: 6px;
     box-shadow: 0 0 0 1px rgb(16 22 33 / 75%);
-    color: #273447;
-    --player-status-dots: #fff;
 }
 
 .player-status-bubble svg {
@@ -24,6 +28,14 @@
     height: 16px;
     overflow: visible;
     transform-origin: center;
+}
+
+/* Game systems can replace the list background independently of the UI theme. */
+.player-status-bubble[data-background="transparent"] path {
+    paint-order: stroke fill;
+    stroke: var(--player-status-dots);
+    stroke-width: 3;
+    stroke-linejoin: round;
 }
 
 .player-status-bubble circle {
@@ -62,7 +74,7 @@
 }
 
 @keyframes player-status-dot {
-    0%, 56%, 100% { opacity: .24; transform: scale(.84); }
+    0%, 56%, 100% { opacity: .6; transform: scale(.84); }
     22%, 31% { opacity: 1; transform: scale(1.14) translateY(-28%); }
 }
 
@@ -77,7 +89,7 @@
 }
 
 @keyframes player-status-glow {
-    0%, 100% { opacity: .52; filter: drop-shadow(0 0 0 transparent); }
+    0%, 100% { opacity: .8; filter: drop-shadow(0 0 0 transparent); }
     50% { opacity: 1; filter: drop-shadow(0 0 3px currentColor); }
 }
 
@@ -87,4 +99,11 @@
     36% { transform: rotate(12deg); }
     48% { transform: rotate(-7deg); }
     59% { transform: rotate(4deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .player-status-bubble[data-animation] svg,
+    .player-status-bubble[data-animation] circle {
+        animation: none;
+    }
 }

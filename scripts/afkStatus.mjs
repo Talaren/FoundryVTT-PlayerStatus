@@ -28,7 +28,7 @@ export default class AfkStatus {
             }
             // Foundry validates commands after chatMessage. Only a successfully
             // posted message from this editor should count as a return.
-            if (chatData && this.isAfk && game.settings.get(AfkStatus.moduleName, "showChatActivityRemoveAFK")) {
+            if (chatData && this.isAfk && this.#autoReturn === "sent") {
                 chatData.flags ??= {};
                 chatData.flags[AfkStatus.moduleName] ??= {};
                 chatData.flags[AfkStatus.moduleName].fromChat = true;
@@ -36,8 +36,17 @@ export default class AfkStatus {
         });
 
         Hooks.on("createChatMessage", (message, _options, userId) => {
-            if (userId === game.user.id && message.getFlag(AfkStatus.moduleName, "fromChat")) this.back();
+            if (userId === game.user.id && message.getFlag(AfkStatus.moduleName, "fromChat")
+                && this.#autoReturn === "sent") this.back();
         });
+    }
+
+    get #autoReturn() {
+        return game.settings.get(AfkStatus.moduleName, "showChatActivityRemoveAFK");
+    }
+
+    onChatInput(text) {
+        if (text.trim() && this.#autoReturn === "typing") this.back();
     }
 
     // V14 sends the editor's HTML to chatMessage. Keep the original message
