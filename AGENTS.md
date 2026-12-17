@@ -27,6 +27,11 @@
 
 ## Commit & Pull Request Guidelines
 - Commits: short imperative subject; reference issues/PRs when relevant (e.g., `[#59] Verify for 12.331`).
+- Sign every commit, including amended commits, with an SSH key registered on GitHub as a signing key.
+- Configure each clone with `git config --local gpg.format ssh` and `git config --local commit.gpgSign true`.
+- Select the signing key with `git config --local user.signingKey "key::$PUBLIC_KEY"`, where `PUBLIC_KEY` holds the matching public key from `ssh-add -L`. Keep the private key in the SSH agent.
+- Run `git verify-commit HEAD` after each commit using a trusted `gpg.ssh.allowedSignersFile`. Resolve signing or verification failures before pushing. Never bypass signing with `--no-gpg-sign`.
+- After pushing, confirm that GitHub marks each new commit as **Verified**.
 - PRs: include summary, linked issue, steps to reproduce/verify, and screenshots/GIFs of UI changes (player list icons, chat behavior).
 - Versioning: update `module.json` version and compatibility fields as part of release PRs.
 - Internationalization: update all `languages/*.json` and note additions in PR description.
