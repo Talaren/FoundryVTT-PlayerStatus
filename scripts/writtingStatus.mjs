@@ -1,66 +1,63 @@
 export default class WrittingStatus {
-
     static moduleName = "playerStatus";
     static keyName = "typing";
 
-    /**
-     * Register the module settings
-     */
-    constructor() {
-        this.keytimer = undefined;
-        let chat = document.getElementById('chat-message');
-        chat.addEventListener("keydown", function eventHandler(event) {
-            if (event.key !== "Enter") {
-                if (chat.value !== "") {
-                    this.typing();
-                }
-            } else {
-                // Add a slight delay to allow the text field to clear
-                setTimeout(() => {
-                    if (chat.value === "") {
-                        this.stop();
+    // Install before Foundry creates the chat editor, including pop-outs.
+    static registerEditor() {
+        document.addEventListener("plugins", event => {
+            if (event.target.id !== "chat-message" || !event.plugins) return;
+            event.plugins.playerStatus = new foundry.prosemirror.state.Plugin({
+                view: () => ({
+                    update(view, previous) {
+                        const doc = view.state.doc;
+                        if (doc !== previous.doc) game.writtingStatus?.update(doc.textContent);
                     }
-                }, 10);
-            }
-        }.bind(this));
+                })
+            });
+        });
     }
 
-    /**
-     * Parse the position config to a position
-     * @param {string} setting The position config
-     * @returns {Object} The position
-     */
+    constructor() {
+        // Earlier versions use a textarea. Listen for edits, including paste.
+        document.addEventListener("input", event => {
+            if (event.target.id === "chat-message" && event.target.tagName === "TEXTAREA") {
+                this.update(event.target.value);
+            }
+        });
+        Hooks.on("chatMessage", () => this.stop());
+    }
+
+    update(text) {
+        if (text.trim()) this.typing();
+        else this.stop();
+    }
+
     static parsePositionConfig(setting) {
         switch (setting) {
             case "1":
                 return PLAYERLIST.POSITIONS.BEFORE_ONLINE_STATUS;
             case "2":
                 return PLAYERLIST.POSITIONS.BEFORE_PLAYERNAME;
-            case "3":
+            default:
                 return PLAYERLIST.POSITIONS.AFTER_PLAYERNAME;
         }
     }
 
     typing() {
-        if (typeof this.keytimer !== 'undefined') {
-            clearTimeout(this.keytimer);
-        } else {
-            game.playerListStatus.on(WrittingStatus.keyName);
-        }
-        this.keytimer = setTimeout(function () {
-            this.stop();
-        }.bind(this), (game.settings.get("playerStatus", "timeOutSec") * 1000));
+        if (this.keytimer === undefined) game.playerListStatus.on(WrittingStatus.keyName);
+        else clearTimeout(this.keytimer);
+        const seconds = game.settings.get(WrittingStatus.moduleName, "timeOutSec");
+        this.keytimer = setTimeout(() => this.stop(), seconds * 1000);
     }
 
     stop() {
-        if (typeof this.keytimer !== "undefined") {
-            clearTimeout(this.keytimer);
-        }
-        game.playerListStatus.off(WrittingStatus.keyName);
+        if (this.keytimer === undefined) return;
+        clearTimeout(this.keytimer);
         this.keytimer = undefined;
+        game.playerListStatus.off(WrittingStatus.keyName);
     }
 
     changePosition(setting) {
-        game.playerListStatus.changePosition(WrittingStatus.keyName, WrittingStatus.parsePositionConfig(setting))
+        game.playerListStatus.changePosition(WrittingStatus.keyName, WrittingStatus.parsePositionConfig(setting));
     }
 }

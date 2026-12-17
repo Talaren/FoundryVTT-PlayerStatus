@@ -3,21 +3,8 @@
 import AfkStatus from "./afkStatus.mjs";
 import WrittingStatus from "./writtingStatus.mjs";
 
-// Suppress deprecated global access warnings by mapping Game -> foundry.Game in V13+
-Hooks.once('init', () => {
-    try {
-        if (globalThis?.foundry?.Game) {
-            Object.defineProperty(globalThis, 'Game', {
-                configurable: true,
-                enumerable: false,
-                get() { return foundry.Game; }
-            });
-        }
-    } catch (e) {
-        // ignore if property is non-configurable or environment differs
-    }
-});
-
+let afkRegistered = false;
+let typingRegistered = false;
 
 Hooks.once('playerListStatusInit', function (register) {
     game.settings.register(AfkStatus.moduleName, "showAfkIndicator", {
@@ -26,7 +13,7 @@ Hooks.once('playerListStatusInit', function (register) {
         config: true,
         type: Boolean,
         default: true,
-        onChange: enabled => game.afkStatus.changeShowIndicator(enabled)
+        onChange: enabled => game.afkStatus?.changeShowIndicator(enabled)
     });
 
     game.settings.register(AfkStatus.moduleName, "showChatNotification", {
@@ -51,7 +38,7 @@ Hooks.once('playerListStatusInit', function (register) {
         config: true,
         type: Number,
         default: 5,
-        onChange: () => game.writtingStatus.stop()
+        onChange: () => game.writtingStatus?.stop()
     });
 
     game.settings.register(WrittingStatus.moduleName, "typingIcon", {
@@ -64,7 +51,9 @@ Hooks.once('playerListStatusInit', function (register) {
         },
         type: String,
         default: "🗨️",
-        onChange: setting => game.playerListStatus.changeValue(WrittingStatus.keyName, setting)
+        onChange: setting => {
+            if (typingRegistered) game.playerListStatus?.changeValue(WrittingStatus.keyName, setting);
+        }
     });
 
     game.settings.register(AfkStatus.moduleName, "afkIconPosition", {
@@ -78,7 +67,7 @@ Hooks.once('playerListStatusInit', function (register) {
         },
         type: String,
         default: "3",
-        onChange: setting => game.afkStatus.changePosition(setting)
+        onChange: setting => game.afkStatus?.changePosition(setting)
     });
 
     game.settings.register(WrittingStatus.moduleName, "typingIconPosition", {
@@ -92,7 +81,7 @@ Hooks.once('playerListStatusInit', function (register) {
         },
         type: String,
         default: "3",
-        onChange: setting => game.writtingStatus.changePosition(setting)
+        onChange: setting => game.writtingStatus?.changePosition(setting)
     });
 
     // noinspection JSUnusedLocalSymbols
@@ -116,16 +105,15 @@ Hooks.once('playerListStatusInit', function (register) {
     });
 
     if (!game.settings.get(AfkStatus.moduleName, "disableAfk")) {
-        let position = AfkStatus.parsePositionConfig(game.settings.get(AfkStatus.moduleName, "afkIconPosition"));
-        let options = {
-            resetFlags: false, override: false, position: position
-        }
+        const position = AfkStatus.parsePositionConfig(game.settings.get(AfkStatus.moduleName, "afkIconPosition"));
+        afkRegistered = register.registerKey(AfkStatus.keyName, "💤", {resetFlags: false, position});
 
-        if (register.registerKey(AfkStatus.keyName, "💤", options)) {
+        if (afkRegistered) {
             Hooks.on("getSceneControlButtons", controls => {
                 // Compare major version reliably (e.g., "12.331" -> 12)
                 const major = parseInt(String(game.version).split('.')[0], 10);
                 if (major >= 13) {
+                    if (!controls.tokens?.tools) return;
                     controls.tokens.tools.afk = {
                         name: "afk",
                         title: "💤AFK",
@@ -134,7 +122,8 @@ Hooks.once('playerListStatusInit', function (register) {
                         onChange: () => game.afkStatus.afk()
                     };
                 } else {
-                    let tileControls = controls.find(x => x.name === "token");
+                    const tileControls = controls.find(x => x.name === "token");
+                    if (!tileControls) return;
                     // noinspection JSUnusedGlobalSymbols
                     tileControls.tools.push({
                         icon: "fas fa-comment-slash",
@@ -148,20 +137,19 @@ Hooks.once('playerListStatusInit', function (register) {
         }
     }
     if (!game.settings.get(AfkStatus.moduleName, "disableTyping")) {
-        let position = WrittingStatus.parsePositionConfig(game.settings.get(WrittingStatus.moduleName, "typingIconPosition"));
-        let options = {
-            resetFlags: true,
-            override: false,
-            position: position
-        }
-        let typingIcon = game.settings.get(WrittingStatus.moduleName, "typingIcon");
-        register.registerKey(WrittingStatus.keyName, typingIcon, options);
+        const position = WrittingStatus.parsePositionConfig(game.settings.get(WrittingStatus.moduleName, "typingIconPosition"));
+        const typingIcon = game.settings.get(WrittingStatus.moduleName, "typingIcon");
+        typingRegistered = register.registerKey(WrittingStatus.keyName, typingIcon, {resetFlags: true, position});
+        if (typingRegistered) WrittingStatus.registerEditor();
     }
 });
 
 Hooks.once('playerListStatusReady', function (playerListStatus) {
-    if (playerListStatus.isRegistered(AfkStatus.keyName)) {
-        // Avoid deprecated global Game; attach to the game instance
+    // Stop typing before the AFK handler can consume the chat message.
+    if (typingRegistered && playerListStatus.isRegistered(WrittingStatus.keyName)) {
+        game.writtingStatus = new WrittingStatus();
+    }
+    if (afkRegistered && playerListStatus.isRegistered(AfkStatus.keyName)) {
         game.afkStatus = new AfkStatus();
         game.chatCommands?.register({
             name: "/afk",
@@ -175,9 +163,5 @@ Hooks.once('playerListStatusReady', function (playerListStatus) {
             description: game.i18n.localize("PLAYER-STATUS.afk.back_command"),
             icon: "<i class='fas fa-comment-slash'></i>"
         });
-    }
-    if (playerListStatus.isRegistered(WrittingStatus.keyName)) {
-        // Avoid deprecated global Game; attach to the game instance
-        game.writtingStatus = new WrittingStatus();
     }
 });

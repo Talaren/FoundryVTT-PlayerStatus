@@ -6,7 +6,7 @@
 
 # PlayerStatus
 
-Set Player Status AFK and show player is typing
+Show who is away or typing in Foundry's player list. Requires PlayerListStatus 5.0.1 or later.
 
 * [Icon](#icon)
 * [Commands](#commands)
@@ -15,14 +15,14 @@ Set Player Status AFK and show player is typing
 ## Icon
 ![Afk Icon](img/afk_icon.webp "Afk Icon")
 
-Icon toggle AFK Status.
+Click the button to toggle your AFK status. The 💤 indicator stays visible until you return, independently of Foundry’s automatic idle indicator.
+
+The typing indicator appears when you enter or paste text. It disappears when you send the message, clear the editor or stop typing for five seconds by default. You can place each icon before the online dot, before the name or after the name.
 
 ## Commands
 
-1. /afk {reason}
-
-	{reason} is optional and used for the chat message
-2. /back
+- `/afk [reason]` or `brb [reason]` marks you as away. The optional reason appears in chat if notifications are enabled.
+- `/back` marks you as present. Sending a regular message also clears AFK unless you disable that option. Invalid commands and cancelled messages leave AFK unchanged.
 
 ## Manifest URL
 
