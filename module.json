@@ -45,6 +45,9 @@
 			"path": "languages/fr.json"
 		}
 	],
+	"styles": [
+		"scripts/typingBubble.css"
+	],
 	"esmodules": [
 		"scripts/playerstatus.js"
 	],

@@ -14,6 +14,17 @@
     "typing": {
       "timeOutSec": "Réinitialiser la frappe après x secondes après le dernier caractère",
       "icon": "Sélectionner l'icône de frappe",
+      "active": "Écrit un message",
+      "animation": "Animation de la bulle",
+      "dots": "Points de saisie",
+      "pulse": "Pulsation",
+      "float": "Flottement",
+      "glow": "Lueur",
+      "wobble": "Balancement",
+      "none": "Aucune animation",
+      "background": "Arrière-plan de la bulle",
+      "transparent": "Transparent",
+      "white": "Blanc",
       "iconPosition": "Où doit s'afficher l'icône de frappe ?",
       "disable": "Désactiver l'affichage de la frappe ?"
     },

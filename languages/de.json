@@ -14,6 +14,17 @@
     "typing": {
       "timeOutSec": "Tippen zurücksetzen nach x Sekunden nach dem letzten Zeichen",
       "icon": "Tippen-Symbol auswählen",
+      "active": "Tippt gerade",
+      "animation": "Animation der Sprechblase",
+      "dots": "Schreibpunkte",
+      "pulse": "Pulsieren",
+      "float": "Schweben",
+      "glow": "Aufleuchten",
+      "wobble": "Wackeln",
+      "none": "Ohne Animation",
+      "background": "Hintergrund der Sprechblase",
+      "transparent": "Transparent",
+      "white": "Weiß",
       "iconPosition": "Wo soll das Tippsymbol angezeigt werden?",
       "disable": "Tippen Anzeige abschalten?"
     },

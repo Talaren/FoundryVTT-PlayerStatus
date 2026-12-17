@@ -6,6 +6,10 @@ import WrittingStatus from "./writtingStatus.mjs";
 let afkRegistered = false;
 let typingRegistered = false;
 
+function refreshTypingIcon() {
+    if (typingRegistered) game.playerListStatus?.changeValue(WrittingStatus.keyName, WrittingStatus.createIcon());
+}
+
 Hooks.once('playerListStatusInit', function (register) {
     game.settings.register(AfkStatus.moduleName, "showAfkIndicator", {
         name: game.i18n.localize("PLAYER-STATUS.afk.showAfkIndicator"),
@@ -51,9 +55,37 @@ Hooks.once('playerListStatusInit', function (register) {
         },
         type: String,
         default: "🗨️",
-        onChange: setting => {
-            if (typingRegistered) game.playerListStatus?.changeValue(WrittingStatus.keyName, setting);
-        }
+        onChange: refreshTypingIcon
+    });
+
+    game.settings.register(WrittingStatus.moduleName, "typingAnimation", {
+        name: game.i18n.localize("PLAYER-STATUS.typing.animation"),
+        scope: 'client',
+        config: true,
+        type: String,
+        choices: {
+            dots: game.i18n.localize("PLAYER-STATUS.typing.dots"),
+            pulse: game.i18n.localize("PLAYER-STATUS.typing.pulse"),
+            float: game.i18n.localize("PLAYER-STATUS.typing.float"),
+            glow: game.i18n.localize("PLAYER-STATUS.typing.glow"),
+            wobble: game.i18n.localize("PLAYER-STATUS.typing.wobble"),
+            none: game.i18n.localize("PLAYER-STATUS.typing.none")
+        },
+        default: "dots",
+        onChange: refreshTypingIcon
+    });
+
+    game.settings.register(WrittingStatus.moduleName, "typingBackground", {
+        name: game.i18n.localize("PLAYER-STATUS.typing.background"),
+        scope: 'client',
+        config: true,
+        type: String,
+        choices: {
+            transparent: game.i18n.localize("PLAYER-STATUS.typing.transparent"),
+            white: game.i18n.localize("PLAYER-STATUS.typing.white")
+        },
+        default: "transparent",
+        onChange: refreshTypingIcon
     });
 
     game.settings.register(AfkStatus.moduleName, "afkIconPosition", {
@@ -138,7 +170,7 @@ Hooks.once('playerListStatusInit', function (register) {
     }
     if (!game.settings.get(AfkStatus.moduleName, "disableTyping")) {
         const position = WrittingStatus.parsePositionConfig(game.settings.get(WrittingStatus.moduleName, "typingIconPosition"));
-        const typingIcon = game.settings.get(WrittingStatus.moduleName, "typingIcon");
+        const typingIcon = WrittingStatus.createIcon();
         typingRegistered = register.registerKey(WrittingStatus.keyName, typingIcon, {resetFlags: true, position});
         if (typingRegistered) WrittingStatus.registerEditor();
     }

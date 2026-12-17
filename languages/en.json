@@ -14,6 +14,17 @@
     "typing": {
       "timeOutSec": "Reset typing after x seconds after last character",
       "icon": "select typing icon",
+      "active": "Typing",
+      "animation": "Speech bubble animation",
+      "dots": "Typing dots",
+      "pulse": "Pulse",
+      "float": "Float",
+      "glow": "Glow",
+      "wobble": "Wobble",
+      "none": "No animation",
+      "background": "Speech bubble background",
+      "transparent": "Transparent",
+      "white": "White",
       "iconPosition": "Where should the typing icon be displayed?",
       "disable": "Disable typing display?"
     },

@@ -2,6 +2,28 @@ export default class WrittingStatus {
     static moduleName = "playerStatus";
     static keyName = "typing";
 
+    static createIcon() {
+        const icon = game.settings.get(this.moduleName, "typingIcon");
+        if (icon !== "🗨️") return icon;
+
+        // PlayerListStatus clones HTML templates locally and stores only a boolean flag.
+        const bubble = document.createElement("span");
+        bubble.className = "player-status-bubble";
+        bubble.dataset.animation = game.settings.get(this.moduleName, "typingAnimation");
+        bubble.dataset.background = game.settings.get(this.moduleName, "typingBackground");
+        bubble.setAttribute("role", "img");
+        bubble.setAttribute("aria-label", game.i18n.localize("PLAYER-STATUS.typing.active"));
+        bubble.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M12 2.65C5.36 2.65 1 6.24 1 11.03c0 4.88 4.62 8.27 11 8.27 1.03 0 2.01-.08 2.94-.26 1.52 1.24 3.78 2.18 6.16 2.31.38.02.55-.39.3-.67-1.09-1.21-1.73-2.44-1.98-3.52C21.7 15.62 23 13.52 23 11.03 23 6.24 18.64 2.65 12 2.65Z"/>
+            <g>
+                <circle cx="6.65" cy="11.1" r="1.62"/>
+                <circle cx="12" cy="11.1" r="1.62"/>
+                <circle cx="17.35" cy="11.1" r="1.62"/>
+            </g>
+        </svg>`;
+        return bubble;
+    }
+
     // Foundry clears ProseMirror after processing a submission. A rejected
     // message can leave the draft intact, so follow the editor's actual state.
     static registerEditor() {
