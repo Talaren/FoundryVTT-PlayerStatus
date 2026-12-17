@@ -1,12 +1,15 @@
 // noinspection JSCheckFunctionSignatures
 
 import {registerAppearance, registerWorldSetting} from "./settings.mjs";
+import {previewStatusIcons} from "./iconPreview.mjs";
 import {createStatusIcon} from "./statusIcons.mjs";
 import AfkStatus from "./afkStatus.mjs";
 import WrittingStatus from "./writtingStatus.mjs";
 
 let afkRegistered = false;
 let typingRegistered = false;
+
+Hooks.on("renderSettingsConfig", previewStatusIcons);
 
 Hooks.once('playerListStatusInit', function (register) {
     registerWorldSetting(AfkStatus.moduleName, "showAfkIndicator", {

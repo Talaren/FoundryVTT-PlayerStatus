@@ -139,8 +139,7 @@ const afk = [
 export const statusIcons = {typing, afk};
 
 // Each client renders a template locally. Only the active flag goes over the network.
-export function createStatusIcon({moduleName, keyName}) {
-    const get = suffix => game.settings.get(moduleName, keyName + suffix);
+export function createStatusIcon({moduleName, keyName}, get = suffix => game.settings.get(moduleName, keyName + suffix)) {
     const icons = statusIcons[keyName];
     const value = get("Icon");
     const icon = icons.find(item => item.value === value) ?? icons[0];

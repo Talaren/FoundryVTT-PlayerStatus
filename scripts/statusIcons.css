@@ -190,3 +190,54 @@
     40% { transform: skewX(6deg) scaleY(1.06); }
     85% { transform: skewX(4deg) scaleY(.93); }
 }
+
+/* Restrict the custom picker to the two Player Status icon fields. */
+select.ps-icon-select {
+    align-items: center;
+}
+
+select.ps-icon-select,
+select.ps-icon-select::picker(select) {
+    appearance: base-select;
+}
+
+select.ps-icon-select > button {
+    all: unset;
+    min-width: 0;
+    flex: 1;
+}
+
+select.ps-icon-select :is(selectedcontent, option) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-align: start;
+}
+
+select.ps-icon-select::picker(select) {
+    background: var(--color-select-option-bg, Canvas);
+    color: var(--color-select-option-text, CanvasText);
+    border: 1px solid var(--color-border-light-2, GrayText);
+    border-radius: 4px;
+    padding: 3px;
+}
+
+select.ps-icon-select option {
+    padding: 5px 8px;
+}
+
+select.ps-icon-select option:is(:hover, :focus-visible) {
+    background: Highlight;
+    color: HighlightText;
+}
+
+select.ps-icon-select .player-status-icon,
+.player-status-icon.ps-icon-preview {
+    flex: 0 0 var(--ps-size);
+    pointer-events: none;
+}
+
+/* Animate the selected preview without setting the whole menu in motion. */
+select.ps-icon-select option:not(:hover, :focus-visible) .player-status-icon :is(svg, svg *) {
+    animation-name: none;
+}
