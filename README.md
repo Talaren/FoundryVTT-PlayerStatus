@@ -8,7 +8,7 @@
 
 Glance at the player list in the lower-left corner of Foundry VTT to see who is away from the keyboard (AFK) and who is typing in chat.
 
-**New in 5.2.0** — Choose from eight typing icons and eight AFK icons. The GM can set the animation, background, speed, size and position of each indicator independently. The same controls work with every icon, including the hourglass.
+**New in 5.3.0** — The GM can [preview typing and AFK icons](#preview-icons) in the settings window before saving. Existing worlds keep their current choices.
 
 ![Typing icons from speech bubble to pencil and AFK icons from sleep to candle](img/status-icons-5.2.0.png)
 
@@ -18,6 +18,7 @@ Glance at the player list in the lower-left corner of Foundry VTT to see who is 
   * [When AFK ends](#when-afk-ends)
   * [Typing indicator](#typing-indicator)
 * [Icon settings](#icon-settings)
+  * [Preview icons](#preview-icons)
   * [Icon-specific animations](#icon-specific-animations)
   * [Example for a fantasy game](#example-for-a-fantasy-game)
 * [Manifest URL](#manifest-url)
@@ -88,6 +89,16 @@ In **Configure Settings → Player Status**, use the AFK and typing controls to 
 **Reduced motion** — If your browser reports a preference for reduced motion, both icons stay still on your device. The GM can also select **No animation** for either status across the whole world.
 
 **Upgrading from 5.1.0** — Your typing icon, background, position and animation carry over. The former **Typing dots** option becomes **Icon-specific**. The speech bubble still shows moving dots, while the hourglass now turns over as its sand runs out. Choose **No animation** for a stationary hourglass.
+
+### Preview icons
+
+Open **Configure Settings → Player Status** as GM. In supported browsers, the **Typing icon** and **AFK icon** menus show all eight choices alongside their names. Use the mouse or arrow keys to browse. Press **Enter** to select an icon or **Escape** to close the menu. Browsers without support for icons inside menus show the current icon beside a standard text list.
+
+| Typing icon | AFK icon |
+| --- | --- |
+| ![Typing menu with Quill selected in Foundry VTT 14.371](tests/screenshots/typing-picker-14.371.png) | ![AFK menu with Sleep selected in Foundry VTT 14.371](tests/screenshots/afk-picker-14.371.png) |
+
+Change the animation, background, speed or size to see the result in the selected field. Only you see the preview. Close the settings window to discard your changes or click **Save Changes** to update the player list for everyone. Icon position takes effect in the player list when you save.
 
 ### Icon-specific animations
 

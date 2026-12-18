@@ -34,6 +34,8 @@ function updatePreview(root, keyName) {
 
     const selected = select.querySelector("selectedcontent .player-status-icon");
     for (const option of select.options) {
+        // Custom pickers focus the option, which Foundry otherwise treats as game input.
+        option.dataset.keyboardFocus = "true";
         const icon = preview(root, keyName, option.value);
         const previous = option.querySelector(".player-status-icon");
         if (previous) previous.replaceWith(icon);
