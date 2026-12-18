@@ -215,8 +215,9 @@ select.ps-icon-select :is(selectedcontent, option) {
 }
 
 select.ps-icon-select::picker(select) {
-    background: var(--color-select-option-bg, Canvas);
-    color: var(--color-select-option-text, CanvasText);
+    /* Foundry's dark theme uses transparent option backgrounds. */
+    background: Canvas;
+    color: CanvasText;
     border: 1px solid var(--color-border-light-2, GrayText);
     border-radius: 4px;
     padding: 3px;
