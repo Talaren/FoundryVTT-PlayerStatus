@@ -22,6 +22,7 @@ Glance at the player list in the lower-left corner of Foundry VTT to see who is 
   * [Icon-specific animations](#icon-specific-animations)
   * [Example for a fantasy game](#example-for-a-fantasy-game)
 * [Manifest URL](#manifest-url)
+* [Development](#development)
 
 ## Getting started
 
@@ -126,3 +127,28 @@ Set **Typing icon** to **Quill** and **AFK icon** to **Coffee break**. Choose **
 ## Manifest URL
 
 [https://github.com/Talaren/FoundryVTT-PlayerStatus/releases/latest/download/module.json](https://github.com/Talaren/FoundryVTT-PlayerStatus/releases/latest/download/module.json)
+
+## Development
+
+Open the cloned repository in your preferred editor. Foundry loads [scripts/playerstatus.js](scripts/playerstatus.js) directly, so you can start without a build step or `npm install`. Editors with EditorConfig support read the formatting rules from [.editorconfig](.editorconfig).
+
+Run the tests from the repository root with Node.js 26, the version used in CI. These tests run without Foundry.
+
+```sh
+node --test tests/*.test.mjs
+```
+
+### Try changes in Foundry
+
+1. In your Foundry user data directory, create `Data/modules/playerStatus/` and copy `module.json`, `LICENSE`, `scripts/` and `languages/` into it. If the module is already installed, use a separate user data directory for testing to keep your installation intact.
+2. Install [Player List Status](https://github.com/Talaren/FoundryVTT-PlayerListStatus) and enable both modules in a test world.
+3. Join as GM and player in separate browser sessions. Type in chat, try `/afk Coffee` and `/back`, and check the icons in both player lists.
+
+On Linux or macOS, you can link the files instead of copying them. Run these commands from the repository root after replacing the example path. The destination must be new.
+
+```sh
+target="/path/to/FoundryVTT/Data/modules/playerStatus"
+mkdir "$target" && ln -s "$PWD/module.json" "$PWD/LICENSE" "$PWD/scripts" "$PWD/languages" "$target/"
+```
+
+After edits, refresh each client. If you copied the files, copy your changes first. Restart Foundry after editing `module.json`.
